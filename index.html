@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time &amp; Space Complexity | Pre-read</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:#f7f8fc;color:#1e2a3a;min-height:100vh;position:relative;overflow-x:hidden}
+#math-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sym{position:absolute;font-family:'JetBrains Mono',Consolas,monospace;color:#135e8a;animation:rise linear infinite;white-space:nowrap;user-select:none}
+@keyframes rise{0%{transform:translateY(105vh) rotate(0);opacity:0}5%{opacity:1}95%{opacity:1}100%{transform:translateY(-12vh) rotate(22deg);opacity:0}}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(19,94,138,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(19,94,138,.045) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.container{max-width:880px;margin:0 auto;padding:48px 28px 72px;position:relative;z-index:1}
+.header{background:linear-gradient(135deg,#06263d 0%,#135e8a 55%,#1a7fb5 100%);border-radius:18px;padding:44px 52px;margin-bottom:36px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.header::before{content:'O(N)';position:absolute;right:-6px;top:-18px;font-size:150px;font-family:'JetBrains Mono',Consolas,monospace;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.header::after{content:'O(1)  •  O(N)  •  O(N²)  •  N×M  •  set()  •  hash';position:absolute;bottom:14px;left:28px;font-size:22px;color:rgba(255,255,255,.08);letter-spacing:12px;font-family:'JetBrains Mono',Consolas,monospace;pointer-events:none;white-space:nowrap}
+.badge{display:inline-block;background:rgba(255,255,255,.13);color:#bfe2f5;font-size:11px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:18px}
+.header h1{color:#fff;font-size:30px;font-weight:700;line-height:1.25;margin-bottom:10px}
+.header .sub{color:#bfe2f5;font-size:14.5px;opacity:.85}
+.section{background:#fff;border-radius:14px;padding:36px 40px;margin-bottom:24px;box-shadow:0 2px 14px rgba(0,0,0,.06);border-left:5px solid #1a7fb5;position:relative;overflow:hidden}
+.section::after{content:attr(data-sym);position:absolute;right:22px;bottom:6px;font-size:64px;font-family:'JetBrains Mono',Consolas,monospace;color:#1a7fb5;opacity:.07;pointer-events:none;line-height:1}
+h2{color:#06263d;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#e4f2fa;color:#135e8a;font-size:13px;font-weight:700;border-radius:8px;flex-shrink:0}
+.intro{color:#5f7380;font-style:italic;font-size:13.5px;line-height:1.65;margin:14px 0 20px;padding-left:14px;border-left:3px solid #a9d3ea}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead tr{background:#e4f2fa}
+th{padding:11px 16px;text-align:left;font-weight:600;color:#06263d;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+tbody tr{border-bottom:1px solid #eef0f5}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafbfd}
+td{padding:14px 16px;vertical-align:top;line-height:1.65;color:#2a3a4a}
+td.topic{font-weight:600;color:#135e8a;width:210px}
+ul.uses{list-style:none}
+ul.uses li{padding:13px 0 13px 20px;border-bottom:1px solid #eef0f5;font-size:13.5px;line-height:1.65;position:relative;color:#2a3a4a}
+ul.uses li:last-child{border-bottom:none}
+ul.uses li::before{content:'\25B8';position:absolute;left:0;top:14px;color:#1a7fb5;font-size:11px}
+ul.uses li strong{color:#06263d}
+.setup{display:flex;flex-direction:column;gap:12px}
+.card{background:#f2f9fd;border:1px solid #a9d3ea;border-radius:10px;padding:16px 20px}
+.card h3{font-size:14px;font-weight:600;color:#135e8a;margin-bottom:6px}
+.card p{font-size:13px;color:#4f6470;line-height:1.65}
+pre{background:#1e2533;color:#e6edf3;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;line-height:1.6;padding:14px 16px;border-radius:8px;margin-top:10px;overflow-x:auto}
+code{background:#e4f2fa;color:#135e8a;font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.card a{color:#135e8a;font-weight:600}
+.footer{text-align:center;color:#90a4ae;font-size:12px;margin-top:44px;letter-spacing:.3px}
+@media (max-width:640px){.header{padding:32px 26px}.header h1{font-size:23px}.section{padding:26px 20px}td.topic{width:auto}td,th{padding:10px}}
+@media (prefers-reduced-motion:reduce){.sym{animation:none;display:none}}
+</style></head><body>
+<div id="math-bg" aria-hidden="true"></div>
+<div class="container">
+<header class="header"><div class="badge">Pre-read · Advanced Analytics with Python</div>
+<h1>Time &amp; Space Complexity<br><span style="font-size:20px;font-weight:600;opacity:.85">plus the OOP wrap-up: Abstraction &amp; Magic Methods</span></h1><div class="sub">Read this before class. It takes about 10 minutes.</div></header>
+<section class="section" data-sym="O(N)"><h2><span class="num">1</span>What's Happening in This Lecture</h2>
+<p class="intro">Here's a sneak peek at everything we cover today. This session has two halves: it first closes out OOP with the two ideas left open after OOPs 2, then moves to the question every analyst eventually faces: <em>"my code works, so why is it so slow?"</em></p>
+<table><thead><tr><th>Topic</th><th>What It Covers</th></tr></thead><tbody><tr><td class="topic">Abstraction (OOP wrap-up)</td><td>The fourth pillar from OOPs 2, which was only defined there. Abstraction shows <em>what</em> an object does and hides <em>how</em> it does it. A quick refresher using a report template that every report type must follow.</td></tr><tr><td class="topic">Magic Methods (OOP wrap-up)</td><td>Also called "dunder" methods. <code>__str__</code>, <code>__repr__</code> and <code>__len__</code> let your own objects work with <code>print()</code>, the notebook display and <code>len()</code>. Once <code>len()</code> works on your object, the next question is what it costs, and that leads into the second half.</td></tr><tr><td class="topic">Analyst Hook: Why Speed Matters</td><td>You're an analyst at Swiggy. Fraud gives you 50,000 flagged delivery-partner IDs to check against 2 million orders. The obvious code is correct but would take a very long time to run. We'll work out roughly how long, and why.</td></tr><tr><td class="topic">Counting Iterations</td><td>Before any notation, complexity is just counting: one loop runs N times, and a loop inside a loop runs N × M times. You'll also learn to spot loops that don't look like loops in the code.</td></tr><tr><td class="topic">Big-O &amp; the Three Rules</td><td>Big-O describes the <em>shape</em> of growth as data grows, not the number of seconds. Three rules turn a messy count into a clean answer, and the Big-O Curve Explorer shows how quickly O(N²) pulls away from O(N) as N increases.</td></tr><tr><td class="topic">O(1) vs O(N): List vs Set</td><td>The most useful single change in an analyst's toolkit for membership checks. A live <code>%timeit</code> race between a list and a set on a million IDs, plus when pandas already does this for you.</td></tr><tr><td class="topic">Hash Set Optimisation</td><td>Why a set is fast: hashing. We rebuild the Swiggy fraud check with a one-line structural change, compare the before and after in the Hash Map Race tool, and link it to something you already know from SQL: indexes.</td></tr><tr><td class="topic">Space Complexity</td><td>Speed often costs memory. The same Big-O language applied to RAM, the time–space tradeoff, and the pandas habits that actually save memory (and one common habit that doesn't).</td></tr></tbody></table></section>
+<section class="section" data-sym="O(1)"><h2><span class="num">2</span>Real-World Use Cases</h2>
+<ul class="uses" style="margin-top:14px"><li><strong>Abstraction</strong>: A data team requires every report class to implement <code>generate()</code>. The scheduler calls <code>generate()</code> on every report without knowing whether it's churn or revenue, so new report types plug in without changes to the scheduler.</li><li><strong>Magic Methods</strong>: An analyst adds <code>__repr__</code> to a <code>Cohort</code> class, so printing a list of cohorts in a notebook shows readable labels instead of <code>&lt;Cohort object at 0x7f…&gt;</code>.</li><li><strong>Why Speed Matters</strong>: A nightly fraud report keeps missing the 9 AM standup. Nothing is wrong with the logic. The code was written in a way that works on test data and slows down badly at production scale.</li><li><strong>Counting Iterations</strong>: During code review, a senior analyst points to <code>if x in some_list</code> inside a loop and says "that's a nested loop". There is only one <code>for</code> in the code, but the <code>in</code> on a list is a second loop.</li><li><strong>Big-O</strong>: In nearly every analytics interview: "What's the time complexity of this code?" The method is always the same: count the loops, then apply the rules.</li><li><strong>List vs Set</strong>: A marketing analyst checks 500,000 customers against a VIP list inside a Python loop. Changing the VIP list to a set takes a few characters of code and cuts the run time dramatically.</li><li><strong>Hash Set Optimisation</strong>: A pipeline that "mysteriously" takes hours is very often a nested lookup. The fix is almost always the same: find it and convert the inner list to a set, which is the Python version of <code>CREATE INDEX</code>.</li><li><strong>Space Complexity</strong>: A Colab kernel keeps crashing on a 4 GB DataFrame. The analyst removes an unnecessary <code>df.copy()</code> and downcasts <code>float64</code> columns to <code>float32</code>, and the notebook runs within its memory limit.</li></ul></section>
+<section class="section" data-sym="→"><h2><span class="num">3</span>Prerequisites from the Previous Class</h2>
+<p class="intro">This lecture draws on two places. The first half finishes <strong>OOPs 2</strong>; the second half depends on the <strong>Python module's</strong> lists, sets and dictionaries, plus a little pandas. Make sure these are fresh.</p>
+<table><thead><tr><th>Topic</th><th>What to Recall</th></tr></thead><tbody><tr><td class="topic">The four pillars (OOPs 2)</td><td>Encapsulation, Inheritance and Polymorphism were built in OOPs 2; Abstraction was only defined. Today fills that gap, so have the one-line definition of each pillar ready.</td></tr><tr><td class="topic">Classes, <code>__init__</code>, inheritance &amp; overriding</td><td>Writing a class, inheriting from a parent and overriding a method. Abstraction and magic methods both work by overriding methods with specific names.</td></tr><tr><td class="topic">Loops &amp; nested loops</td><td><code>for</code> loops, including a loop inside a loop. Complexity starts with counting how many times the innermost line runs.</td></tr><tr><td class="topic">Lists vs sets vs dictionaries</td><td>From Python 5: sets hold unique values and have no order; dicts map keys to values; <code>x in collection</code> checks membership. Today you'll find out why <code>in</code> is much faster on some of these than others.</td></tr><tr><td class="topic">Pandas: <code>.isin()</code>, <code>.info()</code>, dtypes</td><td>Filtering rows with <code>.isin()</code>, reading a DataFrame's dtypes and size with <code>.info()</code>, and changing types with <code>.astype()</code>. All three come back in the speed and memory sections.</td></tr><tr><td class="topic">SQL indexes (from the SQL module)</td><td>The idea that a filter on an indexed column avoids a full table scan. A Python set is the same idea applied in memory.</td></tr></tbody></table></section>
+<section class="section" data-sym="%timeit"><h2><span class="num">4</span>Environment Setup</h2>
+<div class="setup"><div class="card"><h3>🛠 Tool: Google Colab (or local Jupyter)</h3><p>No installs and no dataset. Everything runs on generated data. You'll need a notebook rather than a plain <code>.py</code> script, because the speed demos use the <code>%timeit</code> magic command.</p></div><div class="card"><h3>⏱ Try <code>%timeit</code> once before class</h3><p>If you haven't used it before, run this cell. Don't worry about the result yet; we'll explain it in class:</p><pre>ids_list = list(range(1_000_000))
+ids_set = set(ids_list)
+
+%timeit 999_999 in ids_list
+%timeit 999_999 in ids_set</pre></div></div></section>
+<div class="footer">Advanced Analytics with Python · Scaler DSML</div>
+</div>
+<script>
+(function(){var S=["O(1)", "O(N)", "O(N²)", "O(log N)", "O(N log N)", "O(N×M)", "O(N+M)", "N", "M", "set()", "hash()", "in", "%timeit", "len()", "__len__", "__str__", "__repr__", "for", "for … for", "2N → N", "N² + N", "{ }", "[ ]", ".isin()", "float32", "memory", "ns", "ms", "10⁶", "10¹¹", "↗", "Big-O", "ABC", "@abstractmethod"];var bg=document.getElementById('math-bg');
+for(var i=0;i<40;i++){var e=document.createElement('span');e.className='sym';e.textContent=S[Math.floor(Math.random()*S.length)];
+e.style.cssText='left:'+(Math.random()*100)+'%;font-size:'+(13+Math.random()*28)+'px;opacity:'+(0.035+Math.random()*0.055).toFixed(3)+';animation-duration:'+(22+Math.random()*45)+'s;animation-delay:'+(-Math.random()*65)+'s';bg.appendChild(e);}})();
+</script></body></html>
